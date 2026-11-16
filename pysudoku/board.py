@@ -1,3 +1,4 @@
+from __future__ import annotations
 from pathlib import Path
 from .exceptions import InvalidBoardFormatError
 
@@ -15,13 +16,24 @@ class Board:
         }
 
     @classmethod
-    def from_file(cls, path: str) -> "Board":
+    def from_file(cls, path: str | Path) -> Board:
+        """Read and parse a board from a text file.
+
+        Raises FileNotFoundError if the file is missing and
+        InvalidBoardFormatError if its content is malformed.
+        """
         filepath = Path(path)
         text = filepath.read_text(encoding="utf-8")
         return cls.from_string(text)
 
     @classmethod
-    def from_string(cls, text: str) -> "Board":
+    def from_string(cls, text: str) -> Board:
+        """Parse a board from text.
+
+        Accepts 0 or '.' for empty cells, optional spaces, the dividers
+        '|', '-' and '+', blank lines and '#' comments. Raises
+        InvalidBoardFormatError unless the result is exactly 9 rows of 9 cells.
+        """
         rows = []
         for line in text.splitlines():
             line = line.strip()
@@ -60,30 +72,50 @@ class Board:
         return cls(rows)
 
     def find_conflicts(self) -> list[str]:
+        """Return messages for repeated digits in rows, columns and boxes.
+
+        An empty list means the board breaks no rule. Messages are 1-based.
+        """
         return (
             self._row_conflicts()
             + self._column_conflicts()
             + self._box_conflicts()
         )
 
+    @property
+    def grid(self) -> list[list[int]]:
+        """A deep copy of the grid, so callers cannot change the board."""
+        return [row[:] for row in self._grid]
+
+    @classmethod
+    def from_grid(cls, grid: list[list[int]]) -> Board:
+        """Build a board from a copy of a 9x9 grid; givens are derived from the grid."""
+        return cls([row[:] for row in grid])
+
     def get(self, r: int, c: int) -> int:
+        """Return the value at 0-based (r, c); 0 means empty."""
         return self._grid[r][c]
 
     def is_given(self, r: int, c: int) -> bool:
+        """Return True if (r, c) was a clue in the original puzzle."""
         return (r, c) in self._givens
 
     def empty_cells(self) -> list[tuple[int, int]]:
+        """Return the 0-based (r, c) of every empty cell, in reading order."""
         return [(r, c) for r in range(9) for c in range(9) if self._grid[r][c] == 0]
 
     def set(self, r: int, c: int, value: int) -> None:
+        """Set the value at 0-based (r, c). Does not check the Sudoku rules."""
         self._grid[r][c] = value
 
-    def copy(self) -> "Board":
+    def copy(self) -> Board:
+        """Return an independent copy, including the set of givens."""
         new = Board([row[:] for row in self._grid])
         new._givens = set(self._givens)
         return new
 
     def __str__(self) -> str:
+        """Pretty-print the grid with 3x3 dividers."""
         lines = []
         for r in range(9):
             if r in (3, 6):
@@ -140,6 +172,7 @@ class Board:
                         seen.setdefault(v, []).append((r + 1, c + 1))
                 for digit, cells in seen.items():
                     if len(cells) > 1:
+                        # br is always 0, 3 or 6, so this gives boxes 1 to 9
                         box_number = br + bc // 3 + 1
                         places = " and ".join(f"({r}, {c})" for r, c in cells)
                         conflicts.append(
