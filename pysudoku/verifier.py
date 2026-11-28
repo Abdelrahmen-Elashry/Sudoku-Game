@@ -87,6 +87,6 @@ class Verifier:
             status = "VALID SOLUTION"
         elif givens or dups:
             status = "INVALID SOLUTION"
-        else:
+        else:    # There are empties at least
             status = "INCOMPLETE"
         return VerificationReport(status, problems)

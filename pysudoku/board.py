@@ -159,6 +159,10 @@ class Board:
                     )
         return conflicts
 
+    # (0,0) (0,3) (0,6)
+    # (3,0) (3,3) (3,6)
+    # (6,0) (6,3) (6,6)
+
     def _box_conflicts(self) -> list[str]:
         conflicts = []
         for br in (0, 3, 6):

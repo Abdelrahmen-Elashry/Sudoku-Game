@@ -25,7 +25,7 @@ class Solver:
             if self._grid[r][col] == digit:
                 return False
 
-        # Box
+        # Box (0, 3, 6)
         box_r = row // 3 * 3
         box_c = col // 3 * 3
         for r in range(box_r, box_r + 3):
@@ -44,18 +44,18 @@ class Solver:
 
     def _backtrack(self) -> bool:
         cell = self._find_empty()
-        if cell is None:
+        if cell is None:     # Base Case -> Done!
             return True
 
         row, col = cell
         for digit in range(1, 10):
             if self._is_safe(row, col, digit):
-                self._grid[row][col] = digit
+                self._grid[row][col] = digit     # Try
                 if self._backtrack():
                     return True
-                self._grid[row][col] = 0
+                self._grid[row][col] = 0         # Undo
 
-        return False
+        return False     # No number is valid
 
     def solve(self) -> Board | None:
         """Solve the puzzle with backtracking.
