@@ -6,3 +6,6 @@ class InvalidBoardFormatError(SudokuError):
 
 class InvalidBoardError(SudokuError):
     """The starting board repeats a digit in a row, column or box."""
+
+class InvalidDifficultyError(SudokuError):
+    """The requested difficulty is not one of the known levels."""

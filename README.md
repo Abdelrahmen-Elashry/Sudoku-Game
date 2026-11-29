@@ -32,11 +32,23 @@ python -m pysudoku verify --puzzle data/puzzle.txt --submission data/player_subm
 Lists every problem (changed givens, empty cells, duplicates) and ends with one of:
 `VALID SOLUTION`, `INCOMPLETE`, or `INVALID SOLUTION`.
 
+### Generate a puzzle
+
+```
+python -m pysudoku generate --difficulty hard --seed 42 --output data/generated.txt
+```
+
+Creates a new puzzle with exactly one solution. `--difficulty` is `easy`, `medium`
+(default) or `hard`; `--seed` repeats the same puzzle (a random seed is chosen and
+printed when it is left out); `--output` also saves the puzzle in the file format
+below, so it can be passed straight to `solve`.
+
 ### Help
 
 ```
 python -m pysudoku --help
 python -m pysudoku solve --help
+python -m pysudoku generate --help
 ```
 
 ### Exit codes
@@ -81,6 +93,17 @@ of solutions still missing, and the search returns as soon as the total reaches
 and never count further. This matters because an empty board has about
 6.7 x 10^21 solutions, which could never be enumerated.
 
+## How the generator works
+
+`Generator.generate()` first fills an empty board with a full valid solution, trying
+the digits 1 to 9 in a random order at each cell. It then visits the cells in random
+order and clears one at a time. After each removal it calls
+`Solver.count_solutions(limit=2)`: if exactly one solution is left the cell stays
+empty, otherwise the digit is put back. It stops when the number of clues reaches the
+target for the difficulty (easy 40, medium 32, hard 26). On a hard puzzle it may stop
+with a few more clues than the target when no other cell can be cleared safely.
+Difficulty is measured by the number of clues only, not by how hard the solving steps are.
+
 ## Project layout
 
 ```
@@ -88,9 +111,10 @@ pysudoku/
   board.py       Board: parsing, validation, printing
   solver.py      Solver: backtracking, count_solutions
   verifier.py    Verifier and VerificationReport
+  generator.py   Generator: random puzzles with a unique solution
   exceptions.py  SudokuError and subclasses
   cli.py         argparse subcommands, all console output
-tests/           unittest suites for board, solver and verifier
+tests/           unittest suites for board, solver, verifier and generator
 data/            sample puzzle, submission, multiple-solution and unsolvable boards
 ```
 
